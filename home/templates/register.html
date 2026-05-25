@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký tài khoản - WebĐiệnTử</title>
+    <!-- Nhúng Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Nhúng FontAwesome để đồng bộ hệ thống icon -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        /* Đồng bộ màu nền Gradient chuyển sắc với trang Login */
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+        }
+        /* Hiệu ứng focus đường viền xanh mượt mà khi gõ chữ */
+        .form-control:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+        }
+    </style>
+</head>
+<body class="d-flex align-items-center justify-content-center py-5">
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <!-- Đặt độ rộng co giãn thông minh tùy theo kích thước màn hình -->
+            <div class="col-12 col-sm-9 col-md-7 col-lg-5 col-xl-4">
+                
+                <!-- Thương hiệu phía trên khung nhập liệu -->
+                <div class="text-center mb-4">
+                    <a href="{% url 'home' %}" class="text-decoration-none fw-bold text-primary fs-2">
+                        Web<span class="text-warning">ĐiệnTử</span>
+                    </a>
+                </div>
+
+                <!-- Hộp Đăng Ký Cao Cấp -->
+                <div class="card border-0 shadow-lg rounded-4 bg-white p-4 p-sm-5">
+                    
+                    <h3 class="fw-bold text-center text-dark mb-4">TẠO TÀI KHOẢN</h3>
+                    
+                    <!-- Hiển thị thông báo lỗi hệ thống -->
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-danger border-0 rounded-3 shadow-sm d-flex align-items-center gap-2 mb-4" role="alert">
+                                <i class="fa-solid fa-circle-exclamation text-danger"></i>
+                                <div class="small fw-semibold">{{ message }}</div>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <!-- Ô Tên Đăng Nhập dạng Floating Label -->
+                        <div class="form-floating mb-3">
+                            <input type="text" name="username" class="form-control rounded-3" id="floatingUsername" placeholder="Username" required>
+                            <label for="floatingUsername" class="text-secondary">
+                                <i class="fa-regular fa-user me-2 text-muted"></i>Tên đăng nhập
+                            </label>
+                        </div>
+
+                        <!-- Ô Email dạng Floating Label -->
+                        <div class="form-floating mb-3">
+                            <input type="email" name="email" class="form-control rounded-3" id="floatingEmail" placeholder="example@gmail.com" required>
+                            <label for="floatingEmail" class="text-secondary">
+                                <i class="fa-regular fa-envelope me-2 text-muted"></i>Địa chỉ Email
+                            </label>
+                        </div>
+                        
+                        <!-- Ô Mật Khẩu dạng Floating Label -->
+                        <div class="form-floating mb-3">
+                            <input type="password" name="password" class="form-control rounded-3" id="floatingPassword" placeholder="Password" required>
+                            <label for="floatingPassword" class="text-secondary">
+                                <i class="fa-solid fa-lock me-2 text-muted"></i>Mật khẩu
+                            </label>
+                        </div>
+
+                        <!-- Ô Xác Nhận Mật Khẩu dạng Floating Label -->
+                        <div class="form-floating mb-4">
+                            <input type="password" name="confirm_password" class="form-control rounded-3" id="floatingConfirmPassword" placeholder="Confirm Password" required>
+                            <label for="floatingConfirmPassword" class="text-secondary">
+                                <i class="fa-solid fa-shield-halved me-2 text-muted"></i>Xác nhận mật khẩu
+                            </label>
+                        </div>
+
+                        <!-- Nút Đăng Ký dạng viên thuốc mạnh mẽ -->
+                        <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill fw-bold shadow-sm py-2-5 fs-6">
+                            ĐĂNG KÝ NGAY <i class="fa-solid fa-user-plus ms-2"></i>
+                        </button>
+                    </form>
+
+                    <!-- Điều hướng về Đăng nhập -->
+                    <div class="mt-4 text-center">
+                        <p class="text-secondary small mb-0">
+                            Đã có tài khoản rồi? 
+                            <a href="{% url 'login' %}" class="text-primary fw-bold text-decoration-none hover-link">Đăng nhập</a>
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- Nút quay lại trang chủ -->
+                <div class="text-center mt-4">
+                    <a href="{% url 'home' %}" class="text-muted text-decoration-none small">
+                        <i class="fa-solid fa-house me-1"></i> Quay lại trang chủ
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Bootstrap kèm Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liên hệ - WebĐiệnTử</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-light">
+
+    <div class="container mt-4">
+        <a href="/" class="btn btn-outline-primary rounded-3 fw-semibold">
+            <i class="fa-solid fa-arrow-left me-2"></i> Quay lại trang chủ
+        </a>
+    </div>
+
+    <div class="container py-4">
+        <div class="row g-4">
+            
+            <div class="col-md-5">
+                <div class="bg-white p-4 rounded-4 shadow-sm h-100">
+                    <h3 class="fw-bold text-dark mb-4">Thông tin liên hệ</h3>
+                    <p class="text-muted mb-4">Mọi thắc mắc về sản phẩm, chính sách bảo hành hoặc cần hỗ trợ kỹ thuật, xin vui lòng liên hệ trực tiếp với chúng tôi:</p>
+                    
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-circle text-primary me-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                            <i class="fa-solid fa-phone fs-5"></i>
+                        </div>
+                        <div>
+                            <span class="text-muted d-block small">Hotline hỗ trợ 24/7</span>
+                            <a href="tel:0987654321" class="fw-bold text-dark text-decoration-none fs-5">0369 810 645</a>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="bg-success bg-opacity-10 p-3 rounded-circle text-success me-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                            <i class="fa-solid fa-envelope fs-5"></i>
+                        </div>
+                        <div>
+                            <span class="text-muted d-block small">Email hỗ trợ</span>
+                            <a href="mailto:admin@webdientu.com" class="fw-bold text-dark text-decoration-none fs-5">nguyenducthinh4639@gmail.com</a>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center">
+                        <div class="bg-warning bg-opacity-10 p-3 rounded-circle text-warning me-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                            <i class="fa-solid fa-location-dot fs-5"></i>
+                        </div>
+                        <div>
+                            <span class="text-muted d-block small">Địa chỉ văn phòng</span>
+                            <span class="fw-bold text-dark fs-6">Hà nội, Nam từ liêm, Phố hòe thị</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-7">
+                <div class="bg-white p-4 rounded-4 shadow-sm">
+                    <h3 class="fw-bold text-dark mb-2">Gửi lời nhắn cho Admin</h3>
+                    <p class="text-muted mb-4">Nội dung bạn gửi sẽ được chuyển trực tiếp lên hệ thống quản trị của cửa hàng.</p>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+                                <i class="fa-solid fa-circle-check me-2"></i> {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="POST" action="{% url 'contact' %}">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label text-secondary fw-semibold">Họ và tên</label>
+                                <input type="text" name="name" class="form-control rounded-3 py-2" placeholder="Nguyễn Văn A" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-secondary fw-semibold">Địa chỉ Email của bạn</label>
+                                <input type="email" name="email" class="form-control rounded-3 py-2" placeholder="name@example.com" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label text-secondary fw-semibold">Tiêu đề</label>
+                                <input type="text" name="subject" class="form-control rounded-3 py-2" placeholder="Cần hỗ trợ đơn hàng, báo giá..." required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label text-secondary fw-semibold">Nội dung tin nhắn</label>
+                                <textarea name="message" class="form-control rounded-3" rows="5" placeholder="Nhập nội dung chi tiết bạn muốn nhắn gửi tại đây..." required></textarea>
+                            </div>
+                            <div class="col-12 text-end">
+                                <button type="submit" class="btn btn-primary px-4 py-2 rounded-3 fw-bold">
+                                    <i class="fa-solid fa-paper-plane me-2"></i> Gửi tin nhắn
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

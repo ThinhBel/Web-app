@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh sách sản phẩm - WebĐiệnTử</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        body {
+            background-color: #f8fafc;
+        }
+        /* Biến toàn bộ thẻ thành một nút bấm có thể click */
+        .product-link {
+            text-decoration: none !important;
+            display: block;
+        }
+        /* Hiệu ứng đổ bóng mượt và nhấc khung card lên khi hover */
+        .product-card {
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            border: none !important;
+            border-radius: 1rem !important;
+            overflow: hidden;
+            background-color: #fff;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.08) !important;
+        }
+        /* Zoom nhẹ ảnh sản phẩm khi hover */
+        .img-wrapper {
+            overflow: hidden;
+            background-color: #fff;
+            position: relative;
+        }
+        .img-wrapper img {
+            transition: transform 0.3s ease;
+        }
+        .product-card:hover .img-wrapper img {
+            transform: scale(1.06);
+        }
+        /* Custom thanh tìm kiếm phẳng */
+        .search-box:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top py-3">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-primary fs-3" href="{% url 'home' %}">Web<span class="text-warning">ĐiệnTử</span></a>
+        <div class="ms-auto">
+            <a href="{% url 'home' %}" class="btn btn-outline-secondary rounded-pill px-4 shadow-sm btn-sm fw-semibold">
+                <i class="fa-solid fa-arrow-left me-1"></i> Quay lại trang chủ
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-5 mb-5">
+    <div class="row g-4">
+        
+        <div class="col-12 col-lg-4 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4 sticky-top" style="top: 100px; z-index: 10;">
+                
+                <h5 class="fw-bold text-dark border-start border-primary border-4 ps-2 mb-4">
+                    <i class="fa-solid fa-sliders me-2 text-primary"></i>BỘ LỌC TÌM KIẾM
+                </h5>
+                
+                <div class="mb-2">
+                    <label class="form-label fw-semibold text-secondary small mb-2">Sắp xếp theo giá tiền</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-muted rounded-start-3" style="border-right: none;">
+                            <i class="fa-solid fa-arrow-down-a-z"></i>
+                        </span>
+                        <select class="form-select rounded-end-3 bg-white" style="border-left: none;" onchange="location = this.value;">
+                            <option value="?sort=none" {% if sort_type == 'none' %}selected{% endif %}>Mặc định (Mới nhất)</option>
+                            <option value="?sort=asc" {% if sort_type == 'asc' %}selected{% endif %}>Giá từ Thấp đến Cao</option>
+                            <option value="?sort=desc" {% if sort_type == 'desc' %}selected{% endif %}>Giá từ Cao đến Thấp</option>
+                        </select>
+                    </div>
+                </div>
+
+                <hr class="text-black-50 my-4">
+                
+                <div class="small text-secondary">
+                    <p class="mb-2"><i class="fa-solid fa-truck-fast text-success me-2"></i>Giao hàng toàn quốc</p>
+                    <p class="mb-0"><i class="fa-solid fa-rotate text-warning me-2"></i>Bảo hành chính hãng</p>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-8 col-xl-9">
+            
+            <form class="mb-4" method="GET" action="{% url 'products' %}">
+                <div class="input-group shadow-sm rounded-pill overflow-hidden bg-white p-1 border border-light-subtle">
+                    <span class="input-group-text border-0 bg-transparent ps-3 text-muted">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </span>
+                    <input type="text" name="q" class="form-control border-0 search-box shadow-none py-2" placeholder="Tìm kiếm tên sản phẩm công nghệ bạn cần..." value="{{ query }}">
+                    <button class="btn btn-primary rounded-pill px-4 fw-bold" type="submit">TÌM KIẾM</button>
+                </div>
+            </form>
+
+            <div class="row g-4">
+                {% for item in ds_tat_ca %}
+                <div class="col-12 col-sm-6 col-md-4">
+                    <a href="{% url 'product_detail' item.id %}" class="product-link position-relative">
+                        
+                        {% if item.old_price %}
+                        <div class="badge bg-danger position-absolute m-3 px-3 py-2 rounded-pill shadow-sm" style="top:0; left:0; z-index: 5;">- SALE</div>
+                        {% endif %}
+
+                        <div class="card h-100 shadow-sm product-card">
+                            
+                            <div class="img-wrapper p-3 text-center">
+                                {% if item.image %}
+                                    <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.name }}" style="height: 180px; object-fit: contain;">
+                                {% else %}
+                                    <img src="https://images.unsplash.com/photo-1588508065123-287b28e013da?q=80&w=500" class="card-img-top" alt="No image" style="height: 180px; object-fit: contain;">
+                                {% endif %}
+                            </div>
+                            
+                            <div class="card-body text-center d-flex flex-column p-4 justify-content-between">
+                                <h6 class="card-title fw-bold text-dark mb-2" style="height: 40px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                                    {{ item.name }}
+                                </h6>
+                                
+                                <div class="d-flex flex-column mt-2">
+                                    {% if item.old_price %}
+                                        <small class="text-muted text-decoration-line-through fs-7 mb-1">
+                                            {{ item.old_price }}đ
+                                        </small>
+                                    {% else %}
+                                        <small class="text-transparent fs-7 mb-1" style="visibility: hidden;">0đ</small>
+                                    {% endif %}
+                                    
+                                    <span class="text-primary fw-extrabold fs-5">
+                                        {{ item.price }}đ
+                                    </span>
+                                </div>
+                            </div>
+                            
+                        </div>
+                    </a>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-5">
+                    <div class="text-muted mb-3"><i class="fa-regular fa-folder-open fs-1 text-black-50"></i></div>
+                    <p class="text-secondary fw-medium">Không tìm thấy sản phẩm nào khớp với lựa chọn.</p>
+                    <a href="{% url 'products' %}" class="btn btn-sm btn-primary rounded-pill px-3">Hiển thị lại tất cả sản phẩm</a>
+                </div>
+                {% endfor %}
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<footer class="bg-dark text-white text-center py-4 mt-auto">
+    <div class="container">
+        <p class="mb-1 fw-bold">Web Điện Tử</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

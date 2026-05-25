@@ -1,0 +1,258 @@
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ hàng - WebĐiệnTử</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        body {
+            background-color: #f8fafc;
+        }
+        .rounded-4 {
+            border-radius: 1rem !important;
+        }
+        .cart-card {
+            background: #fff;
+            border: none !important;
+        }
+        .product-img-cart {
+            width: 75px;
+            height: 75px;
+            object-fit: contain;
+            background-color: #fff;
+        }
+        /* Căn giữa dọc cho tất cả các ô trong bảng */
+        .table align-middle td, .table align-middle th {
+            vertical-align: middle;
+            padding: 1.25rem 0.75rem !important;
+        }
+        .table {
+            --bs-table-bg: transparent;
+        }
+
+        /* --- CSS THANH TIẾN TRÌNH ĐẶT HÀNG (STEPPER) --- */
+        .stepper-wrapper {
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .stepper-line {
+            position: absolute;
+            top: 22px;
+            left: 5%;
+            right: 5%;
+            height: 2px;
+            border-top: 2px dashed #cbd5e1;
+            z-index: 1;
+        }
+        .step-item {
+            position: relative;
+            z-index: 2;
+            width: 100px;
+            text-align: center;
+        }
+        .step-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: #fff;
+            border: 2px solid #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            color: #64748b;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        .step-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #64748b;
+            line-height: 1.2;
+        }
+        
+        /* Trạng thái Kích hoạt (Active) - Dành cho bước hiện tại */
+        .step-item.active .step-icon {
+            background-color: #dc3545;
+            border-color: #dc3545;
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(220, 53, 69, 0.25);
+        }
+        .step-item.active .step-label {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+{% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                <i class="fa-solid fa-triangle-exclamation me-2"></i> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top py-3">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-primary fs-3" href="{% url 'home' %}">Web<span class="text-warning">ĐiệnTử</span></a>
+        <div class="ms-auto">
+            <a href="{% url 'home' %}" class="btn btn-outline-secondary rounded-pill px-4 shadow-sm btn-sm fw-semibold">
+                <i class="fa-solid fa-arrow-left me-1"></i> Quay lại trang chủ
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4 mb-5">
+
+    <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-5">
+        <div class="stepper-wrapper">
+            <div class="stepper-line"></div>
+            
+            <div class="step-item active">
+                <div class="step-icon"><i class="fa-solid fa-bag-shopping"></i></div>
+                <div class="step-label">Giỏ hàng</div>
+            </div>
+
+            <div class="step-item">
+                <div class="step-icon"><i class="fa-regular fa-id-card"></i></div>
+                <div class="step-label">Thông tin đặt hàng</div>
+            </div>
+
+            <div class="step-item">
+                <div class="step-icon"><i class="fa-solid fa-credit-card"></i></div>
+                <div class="step-label">Thanh toán</div>
+            </div>
+
+            <div class="step-item">
+                <div class="step-icon"><i class="fa-solid fa-flag-checkered"></i></div>
+                <div class="step-label">Hoàn tất</div>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="fw-bold text-dark border-start border-primary border-4 ps-3 mb-4">
+        CHI TIẾT GIỎ HÀNG
+    </h4>
+
+    <div class="row g-4">
+        {% if cart_items %}
+        
+        <div class="col-12 col-lg-8">
+            <div class="card cart-card shadow-sm rounded-4 p-4">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr class="text-secondary small fw-bold text-uppercase border-bottom">
+                                <th style="min-width: 280px;">Sản phẩm</th>
+                                <th class="text-center">Số lượng</th>
+                                <th class="text-end">Thành tiền</th>
+                                <th class="text-center">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in cart_items %}
+                            <tr class="border-bottom border-light-subtle">
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="p-2 border border-light-subtle rounded-3 bg-white me-3 shadow-sm">
+                                            <img src="{{ item.product.image.url }}" class="product-img-cart" alt="{{ item.product.name }}">
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-1 fw-bold text-dark text-truncate" style="max-width: 220px;">{{ item.product.name }}</h6>
+                                            <span class="text-muted small fw-medium">Đơn giá: {{ item.product.price|intcomma }}đ</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                
+                                <td class="text-center align-middle">
+                                    <div class="input-group input-group-sm justify-content-center" style="width: 120px; margin: 0 auto;">
+                                        <a href="{% url 'update_cart_quantity' item.id 'decrement' %}" 
+                                           class="btn btn-outline-secondary fw-bold {% if item.quantity <= 1 %}disabled{% endif %}">-</a>
+                                        
+                                        <input type="text" class="form-control text-center fw-bold" value="{{ item.quantity }}" readonly style="max-width: 45px; padding: 0;">
+                                        
+                                        <a href="{% url 'update_cart_quantity' item.id 'increment' %}" 
+                                           class="btn btn-outline-secondary fw-bold">+</a>
+                                    </div>
+                                    <small class="text-muted d-block mt-1" style="font-size: 11px;">(Kho còn: {{ item.product.stock }})</small>
+                                </td>
+                                
+                                <td class="text-end fw-extrabold text-primary fs-6">
+                                    {% widthratio item.product.price 1 item.quantity as item_total %}
+                                    {{ item_total|intcomma }}đ
+                                </td>
+                                
+                                <td class="text-center">
+                                    <a href="{% url 'remove_from_cart' item.id %}" 
+                                       class="btn btn-sm btn-outline-danger border-0 rounded-circle p-2" 
+                                       title="Xóa khỏi giỏ hàng"
+                                       onclick="return confirm('Bạn muốn loại bỏ sản phẩm này khỏi giỏ hàng?')">
+                                        <i class="fa-regular fa-trash-can fs-5"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="card cart-card shadow-sm rounded-4 p-4 sticky-top" style="top: 100px; z-index: 10(")>
+                <h5 class="fw-bold text-dark border-start border-warning border-4 ps-2 mb-4">TÓM TẮT ĐƠN HÀNG</h5>
+                
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-secondary fw-medium">Số lượng dòng sản phẩm:</span>
+                    <span class="fw-bold text-dark">{{ cart_items.count }}</span>
+                </div>
+                
+                <hr class="text-black-50 my-3">
+                
+                <div class="d-flex justify-content-between align-items-baseline mb-4">
+                    <span class="h6 fw-bold text-dark mb-0">Tổng tiền thanh toán:</span>
+                    <span class="h4 fw-extrabold text-danger mb-0">{{ total_price|intcomma }}<u>đ</u></span>
+                </div>
+                
+                <a href="{% url 'checkout' %}" class="btn btn-warning w-100 fw-bold py-3 rounded-pill shadow-sm text-dark fs-6">
+                    TIÊN HÀNH THANH TOÁN <i class="fa-solid fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+
+        {% else %}
+        <div class="col-12 text-center py-5 my-auto">
+            <div class="text-black-50 mb-4">
+                <i class="fa-solid fa-basket-shopping display-1 opacity-25"></i>
+            </div>
+            <h4 class="fw-bold text-secondary">Giỏ hàng của bạn đang trống!</h4>
+            <p class="text-muted small">Hãy nhanh tay chọn thêm sản phẩm công nghệ yêu thích của bạn nhé.</p>
+            <a href="{% url 'home' %}" class="btn btn-primary rounded-pill px-5 py-2.5 fw-bold shadow-sm mt-3">
+                <i class="fa-solid fa-store me-2"></i>QUAY LẠI CỬA HÀNG
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<footer class="bg-dark text-white text-center py-3 mt-auto">
+    <div class="container">
+        <p class="mb-0 fw-bold" style="letter-spacing: 1px;">WEB ĐIỆN TỬ</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

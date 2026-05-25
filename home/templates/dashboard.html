@@ -1,0 +1,207 @@
+{% extends "admin/base_site.html" %}
+{% load humanize %}
+
+{% block extrastyle %}
+<style>
+    .dashboard-container { padding: 15px; font-family: "Source Sans Pro", -apple-system, BlinkMacSystemFont, sans-serif; }
+    .filter-box { background: #fff; padding: 15px 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); display: flex; align-items: center; gap: 15px; border-left: 4px solid #17a2b8; margin-bottom: 25px; }
+    .filter-title { font-weight: 600; color: #4b545c; font-size: 14px; }
+    .btn-group-period { display: flex; gap: 8px; }
+    .btn-period { padding: 6px 16px; border-radius: 20px; text-decoration: none; font-size: 13px; font-weight: 500; border: 1px solid #dee2e6; color: #495057; background: #f8f9fa; transition: all 0.2s; }
+    .btn-period:hover { background: #e2e6ea; color: #212529; text-decoration: none; }
+    .btn-period.active { background: #17a2b8; color: #fff; border-color: #17a2b8; }
+    .dashboard-row { display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 25px; }
+    .flex-card { flex: 1; min-width: 450px; background: #fff; border-radius: 8px; border: 1px solid #dee2e6; box-shadow: 0 4px 6px rgba(0,0,0,0.02); box-sizing: border-box; overflow: hidden; }
+    .chart-wrapper { position: relative; height: 350px; width: 100%; padding: 15px; }
+    .card-custom-header { padding: 12px 20px; font-size: 15px; font-weight: bold; border-bottom: 1px solid #dee2e6; display: flex; align-items: center; gap: 8px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 m-0 text-dark font-weight-bold">Bảng Điều Khiển Trung Tâm</h1>
+        <a href="{% url 'export_revenue_excel' %}" class="btn btn-sm btn-success shadow-sm">
+            <i class="fas fa-file-excel mr-1"></i> Xuất Báo Cáo Excel
+        </a>
+    </div>
+    
+    <div class="filter-box">
+        <span class="filter-title"><i class="fas fa-calendar-alt mr-1"></i> Khoảng thời gian báo cáo:</span>
+        <div class="btn-group-period">
+            <a href="?period=1m" class="btn-period {% if current_period == '1m' or not current_period %}active{% endif %}">1 Tháng</a>
+            <a href="?period=6m" class="btn-period {% if current_period == '6m' %}active{% endif %}">6 Tháng</a>
+            <a href="?period=1y" class="btn-period {% if current_period == '1y' %}active{% endif %}">1 Năm</a>
+            <a href="?period=3y" class="btn-period {% if current_period == '3y' %}active{% endif %}">3 Năm</a>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-3 col-6">
+            <div class="small-box bg-success shadow-sm">
+                <div class="inner">
+                    <h3>{{ total_revenue|floatformat:0|intcomma }}<sup style="font-size: 18px; font-weight: 500;"> đ</sup></h3>
+                    <p>Tổng Doanh Thu</p>
+                </div>
+                <div class="icon"><i class="fas fa-money-bill-wave"></i></div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-6">
+            <div class="small-box bg-info shadow-sm">
+                <div class="inner">
+                    <h3>{{ total_orders }}</h3>
+                    <p>Đơn Hàng Phát Sinh</p>
+                </div>
+                <div class="icon"><i class="fas fa-shopping-basket"></i></div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-6">
+            <div class="small-box bg-purple shadow-sm" style="background-color: #6f42c1 !important; color: white;">
+                <div class="inner">
+                    <h3>{{ total_items_sold }}</h3>
+                    <p>Sản Phẩm Đã Bán</p>
+                </div>
+                <div class="icon" style="color: rgba(255,255,255,0.15);"><i class="fas fa-box-open"></i></div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-6">
+            <div class="small-box bg-warning shadow-sm">
+                <div class="inner">
+                    <h3>{{ total_users }}</h3>
+                    <p>Khách Hàng Đăng Ký</p>
+                </div>
+                <div class="icon"><i class="fas fa-user-plus"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-row">
+        <div class="flex-card">
+            <div class="card-custom-header text-success"><i class="fas fa-chart-bar"></i> 5 Sản Phẩm Doanh Thu Cao Nhất</div>
+            <div class="chart-wrapper">
+                <canvas id="soldChart"></canvas>
+            </div>
+        </div>
+
+        <div class="flex-card">
+            <div class="card-custom-header text-danger"><i class="fas fa-exclamation-triangle"></i> Sản Phẩm Sắp Hết Hàng</div>
+            <div class="p-3">
+                <table class="table table-hover table-striped m-0" style="font-size: 13.5px;">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Tên sản phẩm</th>
+                            <th>Danh mục</th>
+                            <th class="text-right">Đơn giá</th>
+                            <th class="text-center">Kho còn</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for prod in low_stock_products %}
+                        <tr>
+                            <td class="font-weight-bold text-secondary">{{ prod.name }}</td>
+                            <td>
+                                <span class="badge badge-secondary px-2 py-1" style="font-size: 12px; color: #1f2d3d !important;">
+                                    {{ prod.category.name }}
+                                </span>
+                            </td>
+                            <td class="text-right font-weight-500" style="color: #1f2d3d !important;">
+                                {{ prod.price|floatformat:0|intcomma }} đ
+                            </td>
+                            <td class="text-center">
+                                <span class="badge {% if prod.stock == 0 %}badge-danger{% else %}badge-warning{% endif %} px-2 py-1" style="font-size: 12px; color: #1f2d3d !important;">
+                                    {{ prod.stock }} máy
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">
+                                <i class="fas fa-check-circle text-success mr-1"></i> Toàn bộ sản phẩm trong kho đều ở mức an toàn!
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-row">
+        <div class="flex-card" style="min-width: 100%;">
+            <div class="card-custom-header text-primary"><i class="fas fa-chart-pie"></i> Lượt Xem Sản Phẩm</div>
+            <div class="chart-wrapper" style="height: 380px;">
+                <canvas id="viewChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const periodLabels = { '1m': '1 tháng', '6m': '6 tháng', '1y': '1 năm', '3y': '3 năm' };
+        const currentPeriodText = periodLabels['{{ current_period }}'] || '1 tháng';
+
+        new Chart(document.getElementById('soldChart'), {
+            type: 'bar',
+            data: {
+                labels: {{ chart_labels|safe }},
+                datasets: [{ 
+                    label: 'Doanh thu thực tế (VNĐ)', 
+                    data: {{ chart_data|safe }}, 
+                    backgroundColor: '#28a745',
+                    borderRadius: 4
+                }]
+            },
+            options: { 
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: {
+                    padding: {
+                        bottom: 20 
+                    }
+                },
+                scales: {
+                    x: { 
+                        ticks: { 
+                            maxRotation: 0, 
+                            minRotation: 0, 
+                            font: { size: 11 },
+                            color: '#1f2d3d', 
+                            callback: function(value) {
+                                const label = this.getLabelForValue(value);
+                                if (label && label.length > 20) {
+                                    return label.substr(0, 20) + '...';
+                                }
+                                return label;
+                            }
+                        } 
+                    },
+                    y: { beginAtZero: true }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('viewChart'), {
+            type: 'pie',
+            data: {
+                labels: {{ view_labels|safe }},
+                datasets: [{ 
+                    data: {{ view_data|safe }}, 
+                    backgroundColor: ['#dc3545', '#ffc107', '#007bff', '#17a2b8', '#6c757d'] 
+                }]
+            },
+            options: { 
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { 
+                    legend: { position: 'right', labels: { boxWidth: 15, padding: 15, font: { size: 12 } } }
+                } 
+            }
+        });
+    });
+</script>
+{% endblock %}
